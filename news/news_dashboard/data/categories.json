@@ -1,0 +1,6 @@
+{
+  "Sports": ["cricket", "football", "soccer", "tennis"],
+  "Politics": ["election", "government", "policy"],
+  "Technology": ["AI", "robotics", "software", "python"],
+  "Other": []
+}

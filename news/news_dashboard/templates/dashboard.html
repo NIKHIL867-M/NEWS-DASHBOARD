@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>News Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo-title">
+      <span class="logo">⚡</span>
+      <span class="dashboard-title">News Dashboard</span>
+    </div>
+    <div class="navbar-right">
+      <span class="trending-label">🔥 Trending</span>
+    </div>
+  </nav>
+
+  <section class="dashboard-main">
+    <!-- Sidebar: Place for widgets (weather, stocks, etc) -->
+    <aside class="dashboard-sidebar">
+      <div class="widget widget-weather" id="widget-weather">
+        <h3>Weather</h3>
+        <div id="weather-result">Loading...</div>
+      </div>
+      <div class="widget widget-stocks" id="widget-stocks">
+        <h3>Stocks</h3>
+        <div id="stocks-result">Loading...</div>
+      </div>
+      <div class="widget widget-fact" id="widget-fact">
+        <h3>Fact</h3>
+        <div id="fact-result">Loading...</div>
+      </div>
+    </aside>
+
+    <main class="dashboard-content">
+      <section class="filters-bar">
+        <form id="search-form" method="post" autocomplete="off">
+          <input
+            type="text"
+            id="keyword-input"
+            name="keyword"
+            value="{{ keyword|default('') }}"
+            placeholder="🔍 Search news..."
+          />
+        </form>
+        <div class="category-chips">
+          <button
+            class="chip{% if not request.args.get('category') %} active{% endif %}"
+            onclick="window.location.href='/'"
+          >
+            All
+          </button>
+          {% for cat in categories %}
+          <button
+            class="chip{% if request.args.get('category') == cat %} active{% endif %}"
+            onclick="window.location.href='/?category={{ cat }}'"
+          >
+            #{{ cat }}
+          </button>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="articles-grid" id="articles-grid">
+        {% for article in articles %}
+        <article class="news-card">
+          {% if article.type == "video" and article.video %}
+          <div class="media-wrapper">
+            <video controls poster="{{ article.image }}">
+              <source src="{{ article.video }}" />
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          {% else %}
+          <div class="media-wrapper">
+            <img src="{{ article.image }}" alt="News image" loading="lazy" />
+          </div>
+          {% endif %}
+          <div class="card-content">
+            <h2 class="news-title">
+              <a href="{{ article.url }}" target="_blank" rel="noopener">{{
+                article.title
+              }}</a>
+            </h2>
+            <p class="news-summary">{{ article.caption }}</p>
+            <div class="meta-info">
+              <span class="news-source">{{ article.user }}</span>
+              {% if article.pubDate %}
+              <span class="news-date">{{ article.pubDate[:16] }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+        {% if not articles %}
+        <div class="no-articles-msg">No articles found. Try a different filter.</div>
+        {% endif %}
+      </section>
+    </main>
+  </section>
+
+  <script>
+    document.getElementById("search-form").onsubmit = function (e) {
+      e.preventDefault();
+      this.submit();
+    };
+  </script>
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
